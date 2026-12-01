@@ -200,6 +200,7 @@ teardown() {
   ln -s "$(command -v dirname)" "$tmpbin/dirname"
   printf '#!/usr/bin/env bash\nexit 1\n' > "$tmpbin/git-kb"
   chmod +x "$tmpbin/git-kb"
+  add_code_extension_stub "$tmpbin"
 
   local input
   input=$(build_hook_input "SessionStart" "$repo" "source=startup")
@@ -214,6 +215,57 @@ teardown() {
   [[ "$ctx" == *"not inside a Git repo"* ]]
 
   rm -rf "$repo" "$tmpbin"
+}
+
+# PATH with core git-kb and git but without the git-kb-code extension.
+core_only_path() {
+  local tmpbin="$1" tool
+  for tool in awk bash cat dirname git git-kb; do
+    ln -s "$(command -v "$tool")" "$tmpbin/$tool"
+  done
+  echo "$tmpbin"
+}
+
+@test "session-start: core-only install offers the code extension instead of code commands" {
+  local repo tmpbin
+  repo=$(mktemp -d)
+  tmpbin=$(mktemp -d)
+  git -C "$repo" init --quiet
+
+  local output
+  output=$(build_hook_input "SessionStart" "$repo" "source=startup" \
+    | PATH="$(core_only_path "$tmpbin")" GITKB_ROOT="" "$SCRIPTS_DIR/session-start.sh" 2>/dev/null)
+
+  assert_hook_output_valid "$output" "SessionStart"
+
+  local ctx
+  ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
+  [[ "$ctx" == *"\`git-kb-code\` extension, and it is not on PATH"* ]]
+  [[ "$ctx" == *"brew install gitkb/tap/gitkb"* ]]
+  [[ "$ctx" != *"git-kb code doctor"* ]]
+  [[ "$ctx" != *"Prefer \`git-kb code"* ]]
+
+  rm -rf "$repo" "$tmpbin"
+}
+
+@test "session-start: full KB without the code extension omits git-kb code doctor" {
+  local tmpbin
+  tmpbin=$(mktemp -d)
+
+  local output
+  output=$(build_hook_input "SessionStart" "$TEST_KB_ROOT" "source=startup" \
+    | PATH="$(core_only_path "$tmpbin")" "$SCRIPTS_DIR/session-start.sh" 2>/dev/null)
+
+  assert_hook_output_valid "$output" "SessionStart"
+
+  local ctx
+  ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
+  [[ "$ctx" == *"GitKB Ready"* ]]
+  [[ "$ctx" == *"git-kb doctor --check repos,kb --json"* ]]
+  [[ "$ctx" == *"not on PATH"* ]]
+  [[ "$ctx" != *"git-kb code doctor"* ]]
+
+  rm -rf "$tmpbin"
 }
 
 @test "session-start: invalid GITKB_ROOT does not report full KB readiness" {

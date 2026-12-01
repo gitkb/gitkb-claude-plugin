@@ -35,6 +35,17 @@ setup_test_kb() {
   GITKB_ROOT="$TEST_KB_ROOT" git-kb commit -m "activate" tasks/test-1 2>/dev/null
 
   export SCRIPTS_DIR="${BATS_TEST_DIRNAME}/../plugin/scripts"
+
+  # The code extension is present unless a test removes it; the hook only
+  # looks it up on PATH, so a stub is enough.
+  mkdir -p "$TEST_DIR/ext-bin"
+  add_code_extension_stub "$TEST_DIR/ext-bin"
+  export PATH="$TEST_DIR/ext-bin:$PATH"
+}
+
+add_code_extension_stub() {
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$1/git-kb-code"
+  chmod +x "$1/git-kb-code"
 }
 
 teardown_test_kb() {
