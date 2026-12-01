@@ -198,9 +198,8 @@ teardown() {
   ln -s "$(command -v bash)" "$tmpbin/bash"
   ln -s "$(command -v cat)" "$tmpbin/cat"
   ln -s "$(command -v dirname)" "$tmpbin/dirname"
-  printf '#!/usr/bin/env bash\nexit 1\n' > "$tmpbin/git-kb"
+  printf '#!/usr/bin/env bash\n[ "$1" = code ] && exit 0\nexit 1\n' > "$tmpbin/git-kb"
   chmod +x "$tmpbin/git-kb"
-  add_code_extension_stub "$tmpbin"
 
   local input
   input=$(build_hook_input "SessionStart" "$repo" "source=startup")
@@ -217,12 +216,15 @@ teardown() {
   rm -rf "$repo" "$tmpbin"
 }
 
-# PATH with core git-kb and git but without the git-kb-code extension.
+# PATH whose git-kb has no `code` command (core 1.0 without the extension),
+# whichever git-kb the test machine has.
 core_only_path() {
   local tmpbin="$1" tool
-  for tool in awk bash cat dirname git git-kb; do
+  for tool in awk bash cat dirname git; do
     ln -s "$(command -v "$tool")" "$tmpbin/$tool"
   done
+  printf '#!/usr/bin/env bash\n[ "$1" = code ] && exit 2\nexec %q "$@"\n' "$(command -v git-kb)" > "$tmpbin/git-kb"
+  chmod +x "$tmpbin/git-kb"
   echo "$tmpbin"
 }
 
@@ -240,8 +242,8 @@ core_only_path() {
 
   local ctx
   ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
-  [[ "$ctx" == *"\`git-kb-code\` extension, and it is not on PATH"* ]]
-  [[ "$ctx" == *"brew install gitkb/tap/gitkb"* ]]
+  [[ "$ctx" == *"\`git-kb code\` is not installed"* ]]
+  [[ "$ctx" == *"curl -fsSL https://get.gitkb.com/install.sh | bash"* ]]
   [[ "$ctx" != *"git-kb code doctor"* ]]
   [[ "$ctx" != *"Prefer \`git-kb code"* ]]
 
@@ -262,7 +264,7 @@ core_only_path() {
   ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
   [[ "$ctx" == *"GitKB Ready"* ]]
   [[ "$ctx" == *"git-kb doctor --check repos,kb --json"* ]]
-  [[ "$ctx" == *"not on PATH"* ]]
+  [[ "$ctx" == *"\`git-kb code\` is not installed"* ]]
   [[ "$ctx" != *"git-kb code doctor"* ]]
 
   rm -rf "$tmpbin"

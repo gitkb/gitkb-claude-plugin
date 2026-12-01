@@ -36,16 +36,12 @@ setup_test_kb() {
 
   export SCRIPTS_DIR="${BATS_TEST_DIRNAME}/../plugin/scripts"
 
-  # The code extension is present unless a test removes it; the hook only
-  # looks it up on PATH, so a stub is enough.
+  # `git-kb code` works unless a test removes it: git-kb before 1.0.0 has it
+  # built in, from 1.0.0 it runs this stub extension (the hook only asks --help).
   mkdir -p "$TEST_DIR/ext-bin"
-  add_code_extension_stub "$TEST_DIR/ext-bin"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$TEST_DIR/ext-bin/git-kb-code"
+  chmod +x "$TEST_DIR/ext-bin/git-kb-code"
   export PATH="$TEST_DIR/ext-bin:$PATH"
-}
-
-add_code_extension_stub() {
-  printf '#!/usr/bin/env bash\nexit 0\n' > "$1/git-kb-code"
-  chmod +x "$1/git-kb-code"
 }
 
 teardown_test_kb() {
