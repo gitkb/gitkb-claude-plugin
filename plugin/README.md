@@ -27,7 +27,7 @@ git-kb code dead --json
 git-kb code query hotspots --json
 ```
 
-No `.kb` project is required for those code intelligence commands.
+No `.kb` project is required for those code intelligence commands. From GitKB 1.0.0 they come from the separate `git-kb-code` extension; when `git-kb code --help` fails, Claude falls back to grep and file reads.
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ git-kb init claude
 
 ## MCP
 
-GitKB MCP remains supported after full KB setup, but this marketplace plugin does not require MCP for first value. Until code-only MCP exists, Claude should use the CLI path in plain Git repos and full MCP only after `git-kb init && git-kb init claude`.
+This marketplace plugin registers no MCP server and does not need one for first value: Claude uses the CLI. MCP is available separately. The core `git-kb mcp` server needs a full KB (`git-kb init && git-kb init claude`). From GitKB 1.0.0, the code extension's `git-kb-code mcp` server also works in a plain Git repo; `git-kb code init claude` adds it to `.mcp.json`.
 
 ## Documentation
 

@@ -37,9 +37,13 @@ setup_test_kb() {
   export SCRIPTS_DIR="${BATS_TEST_DIRNAME}/../plugin/scripts"
 
   # `git-kb code` works unless a test removes it: git-kb before 1.0.0 has it
-  # built in, from 1.0.0 it runs this stub extension (the hook only asks --help).
+  # built in, from 1.0.0 it runs this stub extension. The stub answers only the
+  # hook's probe, `git-kb code --help`, so a changed probe fails the tests.
   mkdir -p "$TEST_DIR/ext-bin"
-  printf '#!/usr/bin/env bash\nexit 0\n' > "$TEST_DIR/ext-bin/git-kb-code"
+  cat > "$TEST_DIR/ext-bin/git-kb-code" <<'EOF'
+#!/usr/bin/env bash
+[ "$#" -eq 1 ] && [ "$1" = --help ]
+EOF
   chmod +x "$TEST_DIR/ext-bin/git-kb-code"
   export PATH="$TEST_DIR/ext-bin:$PATH"
 }

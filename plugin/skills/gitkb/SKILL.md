@@ -14,6 +14,7 @@ Run these checks before using GitKB:
 ```bash
 command -v git-kb
 git rev-parse --show-toplevel
+git-kb code --help >/dev/null 2>&1 && echo code-available || echo code-missing
 ```
 
 If `git-kb` is missing, guide the user to install it:
@@ -26,9 +27,11 @@ curl -fsSL https://get.gitkb.com/install.sh | bash
 
 If the current directory is not a Git repo, explain that code intelligence needs a Git repo.
 
+If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and offer to install the extension: put `git-kb-code` from the release's `gitkb-code-<platform>.tar.gz` on PATH beside `git-kb`, or run the install script above, which adds the extensions with GitKB 1.0.0 and later. The full KB setup below needs only `git-kb`.
+
 ## Prefer Code Intelligence Over Grep
 
-When exploring code relationships, prefer `git-kb code` over grep. Grep matches text; `git-kb code` understands the AST and call graph.
+When `git-kb code` is available, prefer it over grep for code relationships. Grep matches text; `git-kb code` understands the AST and call graph.
 
 | Instead of | Use |
 |---|---|
@@ -39,7 +42,7 @@ When exploring code relationships, prefer `git-kb code` over grep. Grep matches 
 
 ## Code Intelligence Without `.kb`
 
-GitKB code intelligence works in a normal Git repo without `git-kb init`.
+When `git-kb code` is available, it works in a normal Git repo without `git-kb init`.
 
 Use these commands for code questions:
 
@@ -72,4 +75,4 @@ After full setup, canonical skills and Claude assets come from `git-kb init clau
 
 ## MCP
 
-MCP is supported after full KB setup today. It is not required for first value in Claude Code. If MCP is unavailable, stale, or not initialized, use the CLI fallback and continue.
+This plugin registers no MCP server, and MCP is not required for first value in Claude Code. If MCP is unavailable, stale, or not initialized, use the CLI fallback and continue.

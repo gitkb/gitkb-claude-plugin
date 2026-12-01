@@ -183,7 +183,8 @@ teardown() {
   [[ "$ctx" == *"GitKB CLI is not installed"* ]]
   [[ "$ctx" == *"brew install gitkb/tap/gitkb"* ]]
   [[ "$ctx" == *"curl -fsSL https://get.gitkb.com/install.sh | bash"* ]]
-  [[ "$ctx" == *"git-kb code doctor --json"* ]]
+  [[ "$ctx" == *"check \`git-kb code --help\`. If it succeeds, use \`git-kb code doctor --json\`"* ]]
+  [[ "$ctx" == *"If it fails"*"use grep and file reads"* ]]
 
   rm -rf "$repo" "$tmpbin"
 }
@@ -198,7 +199,7 @@ teardown() {
   ln -s "$(command -v bash)" "$tmpbin/bash"
   ln -s "$(command -v cat)" "$tmpbin/cat"
   ln -s "$(command -v dirname)" "$tmpbin/dirname"
-  printf '#!/usr/bin/env bash\n[ "$1" = code ] && exit 0\nexit 1\n' > "$tmpbin/git-kb"
+  printf '#!/usr/bin/env bash\n[ "$*" = "code --help" ] && exit 0\nexit 1\n' > "$tmpbin/git-kb"
   chmod +x "$tmpbin/git-kb"
 
   local input
@@ -217,13 +218,13 @@ teardown() {
 }
 
 # PATH whose git-kb has no `code` command (core 1.0 without the extension),
-# whichever git-kb the test machine has.
+# whichever git-kb the test machine has. Only the hook's exact probe fails.
 core_only_path() {
   local tmpbin="$1" tool
   for tool in awk bash cat dirname git; do
     ln -s "$(command -v "$tool")" "$tmpbin/$tool"
   done
-  printf '#!/usr/bin/env bash\n[ "$1" = code ] && exit 2\nexec %q "$@"\n' "$(command -v git-kb)" > "$tmpbin/git-kb"
+  printf '#!/usr/bin/env bash\n[ "$*" = "code --help" ] && exit 2\nexec %q "$@"\n' "$(command -v git-kb)" > "$tmpbin/git-kb"
   chmod +x "$tmpbin/git-kb"
   echo "$tmpbin"
 }
@@ -242,7 +243,7 @@ core_only_path() {
 
   local ctx
   ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
-  [[ "$ctx" == *"\`git-kb code\` is not installed"* ]]
+  [[ "$ctx" == *"\`git-kb code --help\` failed"* ]]
   [[ "$ctx" == *"curl -fsSL https://get.gitkb.com/install.sh | bash"* ]]
   [[ "$ctx" != *"git-kb code doctor"* ]]
   [[ "$ctx" != *"Prefer \`git-kb code"* ]]
@@ -264,7 +265,7 @@ core_only_path() {
   ctx=$(echo "$output" | jq -r '.hookSpecificOutput.additionalContext')
   [[ "$ctx" == *"GitKB Ready"* ]]
   [[ "$ctx" == *"git-kb doctor --check repos,kb --json"* ]]
-  [[ "$ctx" == *"\`git-kb code\` is not installed"* ]]
+  [[ "$ctx" == *"\`git-kb code --help\` failed"* ]]
   [[ "$ctx" != *"git-kb code doctor"* ]]
 
   rm -rf "$tmpbin"
