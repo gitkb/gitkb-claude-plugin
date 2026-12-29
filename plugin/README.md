@@ -4,6 +4,12 @@ Local code intelligence for Claude Code, backed by GitKB's persistent knowledge 
 
 GitKB lets Claude inspect symbols, callers, callees, impact, dead code, language coverage, and service-edge patterns through the `git-kb` CLI. When you initialize the full KB, those code facts connect to durable tasks, specs, decisions, architecture, and synced team knowledge.
 
+## Install
+
+```
+/plugin install gitkb --marketplace gitkb/gitkb-claude-plugin
+```
+
 ## First Value
 
 Install the plugin, open a Git repo, and ask Claude about the code:
