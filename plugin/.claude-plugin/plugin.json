@@ -1,7 +1,7 @@
 {
   "name": "gitkb",
   "description": "GitKB is the knowledge layer for your agents: tasks, specs and decisions kept as versioned documents beside your code, so Claude starts each session knowing what earlier sessions and other agents already worked out.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "GitKB",
     "url": "https://gitkb.com"
