@@ -1,31 +1,16 @@
 CLAUDE_PLUGIN_VALIDATE ?= claude plugin validate
 CLAUDE_PLUGIN_VALIDATE_STANDALONE ?= claude-plugin-validate
 
-.PHONY: all test test-hooks lint lint-executable lint-json lint-policy shellcheck lint-validate validate validate-marketplace validate-plugin validate-standalone diff-check release-check clean
+.PHONY: all lint lint-json lint-policy lint-directory lint-validate validate validate-marketplace validate-plugin validate-standalone diff-check release-check clean
 
-all: lint test
+all: lint
 
-test: test-hooks
-
-test-hooks:
-	bats tests/ --jobs 4
-
-lint: lint-executable lint-json lint-policy shellcheck lint-validate
+lint: lint-json lint-policy lint-directory lint-validate
 	@echo "All checks passed."
-
-lint-executable:
-	@echo "Checking hook scripts are executable..."
-	@fail=0; \
-	for f in plugin/scripts/*.sh; do \
-		test -x "$$f" || { echo "FAIL: $$f not executable"; fail=1; }; \
-	done; \
-	[ "$$fail" -eq 0 ] || exit 1
 
 lint-json:
 	@echo "Checking marketplace.json is valid JSON..."
 	@jq empty .claude-plugin/marketplace.json
-	@echo "Checking hooks.json is valid JSON..."
-	@jq empty plugin/hooks/hooks.json
 	@echo "Checking plugin.json is valid JSON..."
 	@jq empty plugin/.claude-plugin/plugin.json
 
@@ -36,8 +21,23 @@ lint-policy:
 	@echo "Checking plugin does not vendor duplicated command surface..."
 	@test ! -d plugin/commands || [ -z "$$(find plugin/commands -type f -print -quit)" ]
 
-shellcheck:
-	shellcheck -x plugin/scripts/*.sh tests/helpers/setup.bash
+# The Claude plugin directory's rules for organizations that aren't Verified:
+# https://claude.com/docs/plugins/pre-submission-checklist
+lint-directory:
+	@echo "Checking plugin ships only its manifest, icon, license, README and skills..."
+	@extra=$$(find plugin ! -type d \
+		! -path plugin/.claude-plugin/plugin.json ! -path plugin/.claude-plugin/icon.png \
+		! -path plugin/LICENSE ! -path plugin/README.md ! -path 'plugin/skills/*.md'); \
+	[ -z "$$extra" ] || { echo "FAIL: not allowed in the plugin:"; echo "$$extra"; exit 1; }
+	@! jq -e 'has("hooks")' plugin/.claude-plugin/plugin.json >/dev/null
+	@echo "Checking plugin text shows no install or download command..."
+	@! grep -rnE --include='*.md' '(brew|npm|pip|cargo) install|curl |wget |npx |uvx ' plugin
+	@echo "Checking icon is a square PNG, 512 to 2048 px, under 2 MB..."
+	@file plugin/.claude-plugin/icon.png | awk '/PNG image data/ { \
+		match($$0, /[0-9]+ x [0-9]+/); split(substr($$0, RSTART, RLENGTH), d, " x "); \
+		ok = (d[1] == d[2] && d[1] >= 512 && d[1] <= 2048) } \
+		END { if (!ok) { print "FAIL: icon.png is not a square PNG of 512 to 2048 px"; exit 1 } }'
+	@test "$$(wc -c < plugin/.claude-plugin/icon.png)" -lt 2000000
 
 lint-validate:
 	@if command -v claude >/dev/null 2>&1; then \
@@ -61,7 +61,7 @@ validate-standalone:
 diff-check:
 	git diff --check
 
-release-check: lint test validate diff-check
+release-check: lint validate diff-check
 
 clean:
 	@echo "Nothing to clean."

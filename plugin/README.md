@@ -28,7 +28,7 @@ git-kb init claude
 
 Close the session, open a new one, and ask what is in flight. The answer comes from the documents, not from a transcript.
 
-If the project has no knowledge base, the plugin tells Claude to offer one when you start non-trivial work, and to create it only if you agree.
+If the project has no knowledge base, the plugin's skill tells Claude to offer one when you start non-trivial work, and to create it only if you agree.
 
 ## Code questions
 
@@ -42,15 +42,9 @@ Claude uses `git-kb code symbols`, `callers`, `callees`, `impact`, `dead` and `q
 
 ## Prerequisites
 
-Install GitKB:
+The plugin needs the `git-kb` command. Follow GitKB's [installation instructions](https://gitkb.com/docs/getting-started/installation/).
 
-```bash
-brew install gitkb/tap/gitkb
-# or
-curl -fsSL https://get.gitkb.com/install.sh | bash
-```
-
-If `git-kb` is missing, the plugin tells Claude how to guide you through installation instead of failing through MCP startup.
+If `git-kb` is missing, the plugin's skill tells Claude to point you to those instructions. The plugin installs nothing itself.
 
 ## Canonical assets
 
@@ -59,8 +53,8 @@ If `git-kb` is missing, the plugin tells Claude how to guide you through install
 ## What This Plugin Ships
 
 - one skill for the working habit: read what the project knows, write the task first, record decisions, commit before stopping;
-- one SessionStart hook that detects GitKB state and tells Claude to read the knowledge base, or to offer one where there is none;
-- no mandatory MCP server configuration;
+- no hooks, scripts or other programs;
+- no MCP server configuration;
 - no vendored copy of the full canonical `git-kb init claude` skill set.
 
 ## MCP

@@ -16,13 +16,7 @@ command -v git-kb   # is GitKB installed?
 git-kb info         # does this project have a knowledge base?
 ```
 
-If `git-kb` is missing, guide the user to install it:
-
-```bash
-brew install gitkb/tap/gitkb
-# or
-curl -fsSL https://get.gitkb.com/install.sh | bash
-```
+If `git-kb` is missing, tell the user that GitKB is not installed and point them to the [installation instructions](https://gitkb.com/docs/getting-started/installation/). Leave the installation to them.
 
 If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run these only when the user agrees:
 
@@ -74,7 +68,7 @@ git-kb code --help >/dev/null 2>&1 && echo code-available || echo code-missing
 
 If the current directory is not a Git repo, explain that code intelligence needs a Git repo.
 
-If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and offer to install the extension: put `git-kb-code` from the release's `gitkb-code-<platform>.tar.gz` on PATH beside `git-kb`, or run the install script above, which adds the extensions with GitKB 1.0.0 and later. The knowledge base needs only `git-kb`.
+If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and tell the user that the install script in the [installation instructions](https://gitkb.com/docs/getting-started/installation/) adds the extension with GitKB 1.0.0 and later. The knowledge base needs only `git-kb`.
 
 ### Prefer code intelligence over grep
 
