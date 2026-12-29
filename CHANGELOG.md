@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/gitkb/gitkb-claude-plugin/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* present GitKB as the knowledge layer ([7432cf4](https://github.com/gitkb/gitkb-claude-plugin/commit/7432cf4bf0191e80d602a3ad32670ff08112f20c))
+* present GitKB as the knowledge layer ([#20](https://github.com/gitkb/gitkb-claude-plugin/issues/20)) ([7432cf4](https://github.com/gitkb/gitkb-claude-plugin/commit/7432cf4bf0191e80d602a3ad32670ff08112f20c))
+
+
+### Bug Fixes
+
+* clear the two Claude plugin validator findings ([#19](https://github.com/gitkb/gitkb-claude-plugin/issues/19)) ([3c01aeb](https://github.com/gitkb/gitkb-claude-plugin/commit/3c01aeb3ace22121ccb01e8bf5c6ce2123773984))
+* **hooks:** offer the code extension when git-kb code is not installed ([#18](https://github.com/gitkb/gitkb-claude-plugin/issues/18)) ([bf7b118](https://github.com/gitkb/gitkb-claude-plugin/commit/bf7b118618d9d459910d5952d9e4c0be92aa21dc))
+* **hooks:** split git-kb doctor and git-kb code doctor in SessionStart guidance ([#16](https://github.com/gitkb/gitkb-claude-plugin/issues/16)) ([96b3c24](https://github.com/gitkb/gitkb-claude-plugin/commit/96b3c246af06241ef60df86e036a026a4fc266fa))
+* point homepage at gitkb.com ([be548b5](https://github.com/gitkb/gitkb-claude-plugin/commit/be548b5f1a218c9666ed8ba34b000910740888f7))
+* point homepage at gitkb.com ([#21](https://github.com/gitkb/gitkb-claude-plugin/issues/21)) ([be548b5](https://github.com/gitkb/gitkb-claude-plugin/commit/be548b5f1a218c9666ed8ba34b000910740888f7))
+
 ## [0.2.0](https://github.com/gitkb/gitkb-claude-plugin/compare/v0.1.0...v0.2.0) (2026-05-19)
 
 
