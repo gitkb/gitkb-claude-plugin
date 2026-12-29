@@ -1,8 +1,8 @@
 # GitKB for Claude Code
 
-Local code intelligence for Claude Code, backed by GitKB's persistent knowledge graph for tasks, decisions, architecture, and team sync.
+GitKB is the knowledge layer for your agents. It keeps a project's tasks, specs and decisions as versioned Markdown documents beside the code, so Claude starts each session knowing what earlier sessions, and your other agents, already worked out.
 
-GitKB lets Claude inspect symbols, callers, callees, impact, dead code, language coverage, and service-edge patterns through the `git-kb` CLI. When you initialize the full KB, those code facts connect to durable tasks, specs, decisions, architecture, and synced team knowledge.
+It is a companion to Git, built for knowledge instead of code: documents have history, diffs and three-way merges, they link to each other and to commits, and they stay on your machine unless you choose to sync them.
 
 ## Install
 
@@ -12,28 +12,33 @@ GitKB lets Claude inspect symbols, callers, callees, impact, dead code, language
 
 ## First Value
 
-Install the plugin, open a Git repo, and ask Claude about the code:
+Give the project a knowledge base, once per repository:
+
+```bash
+git-kb init
+git-kb init claude
+```
+
+`git-kb init` writes a `.kb/` directory in the repository. It needs no account and contacts nothing. `git-kb init claude` installs GitKB's skills and its MCP server for the project. Start a new session and ask:
+
+- "Write a task for adding rate limiting to the API, with acceptance criteria."
+- "What is on the board?"
+- "Pick up the active task and tell me what is left."
+- "Record why we chose Postgres over SQLite as a decision."
+
+Close the session, open a new one, and ask what is in flight. The answer comes from the documents, not from a transcript.
+
+If the project has no knowledge base, the plugin tells Claude to offer one when you start non-trivial work, and to create it only if you agree.
+
+## Code questions
+
+GitKB also keeps a call graph of the repository, and it works before `git-kb init`:
 
 - "What calls `authenticate()`?"
 - "What's the blast radius of changing `src/auth.rs`?"
 - "Find likely dead code in this project."
-- "Index this repo with GitKB and summarize language support."
-- "Show route/client service edges."
 
-Claude will use local commands such as:
-
-```bash
-git-kb code doctor --json
-git-kb code index
-git-kb code symbols --json
-git-kb code callers "<symbol>" --json
-git-kb code callees "<symbol>" --json
-git-kb code impact path/to/file --json
-git-kb code dead --json
-git-kb code query hotspots --json
-```
-
-No `.kb` project is required for those code intelligence commands. From GitKB 1.0.0 they come from the separate `git-kb-code` extension; when `git-kb code --help` fails, Claude falls back to grep and file reads.
+Claude uses `git-kb code symbols`, `callers`, `callees`, `impact`, `dead` and `query` with `--json`. From GitKB 1.0.0 they come from the separate `git-kb-code` extension; when `git-kb code --help` fails, Claude falls back to grep and file reads.
 
 ## Prerequisites
 
@@ -47,21 +52,14 @@ curl -fsSL https://get.gitkb.com/install.sh | bash
 
 If `git-kb` is missing, the plugin tells Claude how to guide you through installation instead of failing through MCP startup.
 
-## Optional Full KB Setup
-
-When you want persistent tasks, project knowledge, sync, or the full Claude integration, initialize GitKB in the repo:
-
-```bash
-git-kb init
-git-kb init claude
-```
+## Canonical assets
 
 `git-kb init claude` is the source of truth for canonical GitKB Claude assets. It installs shared skills under `.kb/skills` and symlinks Claude-specific views under `.claude/skills`.
 
 ## What This Plugin Ships
 
-- one bootstrap skill that teaches Claude to use `git-kb` safely;
-- one SessionStart hook that detects GitKB state and injects setup/code-intelligence guidance;
+- one skill for the working habit: read what the project knows, write the task first, record decisions, commit before stopping;
+- one SessionStart hook that detects GitKB state and tells Claude to read the knowledge base, or to offer one where there is none;
 - no mandatory MCP server configuration;
 - no vendored copy of the full canonical `git-kb init claude` skill set.
 

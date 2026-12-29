@@ -1,6 +1,6 @@
 {
   "name": "gitkb",
-  "description": "Local code intelligence for Claude Code, backed by GitKB's persistent knowledge graph for tasks, decisions, architecture, and team sync.",
+  "description": "GitKB is the knowledge layer for your agents: tasks, specs and decisions kept as versioned documents beside your code, so Claude starts each session knowing what earlier sessions and other agents already worked out.",
   "version": "0.2.0",
   "author": {
     "name": "GitKB",
@@ -10,9 +10,11 @@
   "repository": "https://github.com/gitkb/gitkb-claude-plugin",
   "license": "MIT",
   "keywords": [
-    "code-intelligence",
     "knowledge-base",
     "task-management",
+    "agent-memory",
+    "specs",
+    "code-intelligence",
     "developer-tools",
     "claude-code"
   ],

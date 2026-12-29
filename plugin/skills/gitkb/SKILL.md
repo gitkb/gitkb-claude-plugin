@@ -1,20 +1,19 @@
 ---
 name: gitkb
-description: Use GitKB from Claude Code for local code intelligence first, with full persistent knowledge graph setup when the user wants tasks, decisions, architecture, sync, or team context. Use when the user asks about callers, callees, impact, symbols, dead code, codebase structure, GitKB setup, tasks, or knowledge management.
+description: Use GitKB at the start of any non-trivial task, and whenever the user mentions tasks, specs, decisions, project memory, a knowledge base, or picking up where an earlier session left off. Read what the project already knows before you start, and write down what you learn before you stop. Also use it for callers, callees, impact, symbols and dead code.
 ---
 
-# GitKB Bootstrap
+# GitKB
 
-GitKB is a local CLI for code intelligence and a persistent knowledge graph for tasks, decisions, architecture, sync, and team context. Do not assume MCP is available. Use Bash/CLI first unless the project already has full GitKB/Claude setup.
+GitKB is the project's knowledge base. It keeps tasks, specs, decisions and incidents as versioned Markdown documents in `.kb/`, beside the code. Your context is gone when the session ends; these documents are what the next session, and every other agent on the project, starts from.
 
-## First Checks
+A task says what should be done. A spec says what should exist. Both stay open until reality matches.
 
-Run these checks before using GitKB:
+## Is there a knowledge base here?
 
 ```bash
-command -v git-kb
-git rev-parse --show-toplevel
-git-kb code --help >/dev/null 2>&1 && echo code-available || echo code-missing
+command -v git-kb   # is GitKB installed?
+git-kb info         # does this project have a knowledge base?
 ```
 
 If `git-kb` is missing, guide the user to install it:
@@ -25,11 +24,59 @@ brew install gitkb/tap/gitkb
 curl -fsSL https://get.gitkb.com/install.sh | bash
 ```
 
+If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run these only when the user agrees:
+
+```bash
+git-kb init
+git-kb init claude
+```
+
+`git-kb init` writes a `.kb/` directory in the repository and contacts nothing. `git-kb init claude` installs GitKB's full skill set and its MCP server for this project. After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
+
+## Before you start work
+
+1. See what is in flight: `git-kb board --json`.
+2. Search before you create: `git-kb search "<query>" --json`. Extend the document that exists.
+3. Read the task or spec that covers the work: `git-kb show <slug> --json`. Continue open work before starting something new.
+4. If the work is more than a one-line fix and no task covers it, write the task first: a goal and acceptance criteria you can check. The document is the plan.
+
+```bash
+git-kb create --type task --slug tasks/<name> --title "<title>" --json
+```
+
+## While you work
+
+- Check off acceptance criteria as they pass.
+- Add a short dated note for each decision, dead end or surprise. Write what the next reader could not guess, not what the diff already shows.
+- Link documents to each other with `[[slug]]`, and name the task in the Git commit message the same way.
+
+## Edit, then commit
+
+```bash
+git-kb checkout <slug>             # put the document in your workspace
+# edit the file under .kb/workspaces/
+git-kb status --json               # see what changed
+git-kb commit -m "<message>" <slug>
+```
+
+Always name the documents you commit. A bare `git-kb commit` takes every change in the workspace, including another agent's. Commit before you stop: an uncommitted document is invisible to the next session.
+
+Do not push, pull or sync unless the user asks. Those commands talk to the remote the project configured.
+
+## Code Intelligence
+
+GitKB also keeps a call graph of the repository, and it works before `git-kb init`.
+
+```bash
+git rev-parse --show-toplevel
+git-kb code --help >/dev/null 2>&1 && echo code-available || echo code-missing
+```
+
 If the current directory is not a Git repo, explain that code intelligence needs a Git repo.
 
-If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and offer to install the extension: put `git-kb-code` from the release's `gitkb-code-<platform>.tar.gz` on PATH beside `git-kb`, or run the install script above, which adds the extensions with GitKB 1.0.0 and later. The full KB setup below needs only `git-kb`.
+If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and offer to install the extension: put `git-kb-code` from the release's `gitkb-code-<platform>.tar.gz` on PATH beside `git-kb`, or run the install script above, which adds the extensions with GitKB 1.0.0 and later. The knowledge base needs only `git-kb`.
 
-## Prefer Code Intelligence Over Grep
+### Prefer code intelligence over grep
 
 When `git-kb code` is available, prefer it over grep for code relationships. Grep matches text; `git-kb code` understands the AST and call graph.
 
@@ -40,7 +87,7 @@ When `git-kb code` is available, prefer it over grep for code relationships. Gre
 | grep to assess change impact | `git-kb code impact <path> --json` |
 | manual dead code search | `git-kb code dead --json` |
 
-## Code Intelligence Without `.kb`
+### Without `.kb`
 
 When `git-kb code` is available, it works in a normal Git repo without `git-kb init`.
 
@@ -62,17 +109,6 @@ Run `git-kb code doctor --json` first when you need to understand index health o
 
 Use GitKB code intelligence before broad refactors, symbol renames, dead-code removal, dependency cleanup, service-edge analysis, or questions about how code flows through the repository.
 
-## Full KB Setup
-
-Only guide full setup when the user wants persistent tasks, project memory, sync, or complete Claude integration:
-
-```bash
-git-kb init
-git-kb init claude
-```
-
-After full setup, canonical skills and Claude assets come from `git-kb init claude`. Do not recreate or vendor those assets from this plugin.
-
 ## MCP
 
-This plugin registers no MCP server, and MCP is not required for first value in Claude Code. If MCP is unavailable, stale, or not initialized, use the CLI fallback and continue.
+This plugin registers no MCP server. `git-kb init claude` registers GitKB's for the project. If MCP is unavailable, stale, or not initialized, use the CLI and continue.
