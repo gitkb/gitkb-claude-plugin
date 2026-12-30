@@ -28,7 +28,7 @@ git-kb init claude
 
 Close the session, open a new one, and ask what is in flight. The answer comes from the documents, not from a transcript.
 
-If the project has no knowledge base, the plugin's skill tells Claude to offer one when you start non-trivial work, and to create it only if you agree.
+If the project has no knowledge base, ask Claude to set one up. Claude may also offer one when it uses the plugin's skill, and creates it only if you agree.
 
 ## Code questions
 
