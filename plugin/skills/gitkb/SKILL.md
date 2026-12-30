@@ -18,14 +18,25 @@ git-kb info         # does this project have a knowledge base?
 
 If `git-kb` is missing, tell the user that GitKB is not installed and point them to the [installation instructions](https://gitkb.com/docs/getting-started/installation/). Leave the installation to them.
 
-If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run these only when the user agrees:
+If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run this only when the user agrees:
 
 ```bash
-git-kb init
 git-kb init claude
 ```
 
-`git-kb init` writes a `.kb/` directory in the repository; the documents stay on this machine. `git-kb init claude` adds GitKB's full skill set and rules, a `CLAUDE.md` section, hooks in `.claude/settings.json` and its MCP server in `.mcp.json`. Tell the user this before they agree. After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
+Before they agree, tell the user what it adds to the repository:
+
+- `.kb/`: the knowledge base. The documents stay on this machine.
+- `.claude/skills/` and `.claude/rules/`: GitKB's full skill set and rules.
+- `.claude/settings.json`: one command, `git-kb hook claude`, that runs when a session starts and after each Bash or Grep call. It reminds Claude to use the knowledge base, starts GitKB's background process, and adds code context to search results when the `git-kb-code` extension is installed.
+- `.mcp.json`: GitKB's MCP server.
+- `CLAUDE.md`: a short GitKB section.
+
+`git-kb init claude --dry-run` lists the files and writes nothing. If it says to run `git-kb code index`, run that too: it builds the local code index. The setup takes effect in the next session. If the command answers `No gitkb knowledge base found`, this `git-kb` is an older one: run `git-kb init` first, then `git-kb init claude`.
+
+If the project has a knowledge base but `.claude/settings.json` does not run `git-kb hook claude`, offer the same command. It keeps the user's own settings.
+
+After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
 
 ## Before you start work
 
