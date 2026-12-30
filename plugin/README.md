@@ -15,11 +15,17 @@ It is a companion to Git, built for knowledge instead of code: documents have hi
 Give the project a knowledge base, once per repository:
 
 ```bash
-git-kb init
 git-kb init claude
 ```
 
-`git-kb init` writes a `.kb/` directory in the repository. It needs no account and contacts nothing. `git-kb init claude` installs GitKB's skills and its MCP server for the project. Start a new session and ask:
+It needs no account, and your documents stay on your machine. It adds:
+
+- `.kb/`, the knowledge base;
+- GitKB's skills and rules in `.claude/`, and a section in `CLAUDE.md`;
+- one hook in `.claude/settings.json`, `git-kb hook claude`. When a session starts it reminds Claude to use the knowledge base and starts GitKB's background process. After a search it adds what the symbols are, if the `git-kb-code` extension is installed;
+- GitKB's MCP server in `.mcp.json`.
+
+To see the changes first, run `git-kb init claude --dry-run`. It is safe to run again: do so after installing `git-kb-code`, or in a project set up by an older version. With `git-kb-code`, also run `git-kb code index` once. Start a new session and ask:
 
 - "Write a task for adding rate limiting to the API, with acceptance criteria."
 - "What is on the board?"
@@ -28,7 +34,7 @@ git-kb init claude
 
 Close the session, open a new one, and ask what is in flight. The answer comes from the documents, not from a transcript.
 
-If the project has no knowledge base, the plugin tells Claude to offer one when you start non-trivial work, and to create it only if you agree.
+If the project has no knowledge base, ask Claude to set one up. Claude may also offer one when it uses the plugin's skill, and creates it only if you agree.
 
 ## Code questions
 
@@ -42,15 +48,9 @@ Claude uses `git-kb code symbols`, `callers`, `callees`, `impact`, `dead` and `q
 
 ## Prerequisites
 
-Install GitKB:
+The plugin needs the `git-kb` command. Follow GitKB's [installation instructions](https://gitkb.com/docs/getting-started/installation/).
 
-```bash
-brew install gitkb/tap/gitkb
-# or
-curl -fsSL https://get.gitkb.com/install.sh | bash
-```
-
-If `git-kb` is missing, the plugin tells Claude how to guide you through installation instead of failing through MCP startup.
+If `git-kb` is missing, the plugin's skill tells Claude to point you to those instructions. The plugin installs nothing itself.
 
 ## Canonical assets
 
@@ -59,13 +59,25 @@ If `git-kb` is missing, the plugin tells Claude how to guide you through install
 ## What This Plugin Ships
 
 - one skill for the working habit: read what the project knows, write the task first, record decisions, commit before stopping;
-- one SessionStart hook that detects GitKB state and tells Claude to read the knowledge base, or to offer one where there is none;
-- no mandatory MCP server configuration;
+- no hooks, scripts or other programs;
+- no MCP server configuration;
 - no vendored copy of the full canonical `git-kb init claude` skill set.
 
 ## MCP
 
-This marketplace plugin registers no MCP server and does not need one for first value: Claude uses the CLI. MCP is available separately. The core `git-kb mcp` server needs a full KB (`git-kb init && git-kb init claude`). From GitKB 1.0.0, the code extension's `git-kb-code mcp` server also works in a plain Git repo; `git-kb code init claude` adds it to `.mcp.json`.
+This marketplace plugin registers no MCP server and does not need one for first value: Claude uses the CLI. MCP is available separately. The core `git-kb mcp` server needs a full KB, which `git-kb init claude` sets up. From GitKB 1.0.0, the code extension's `git-kb-code mcp` server also works in a plain Git repo; `git-kb code init claude` adds it to `.mcp.json`.
+
+## Privacy
+
+The plugin itself collects and sends nothing. The `git-kb` command it uses sends usage data only if you turn that on (`git-kb config set --global telemetry.enabled true`); the hook never sends any. Releases up to 1.9.0 send it by default: update, or set `GITKB_ANALYTICS=0`. See the [privacy policy](https://gitkb.com/legal/privacy/).
+
+Your documents leave your machine only if you add a remote and sync them.
+
+## Troubleshooting and support
+
+- `git-kb` not found: follow the [installation instructions](https://gitkb.com/docs/getting-started/installation/), then start a new session.
+- Claude doesn't use the knowledge base: ask it to use GitKB, or run `/gitkb:gitkb`.
+- Anything else: [open an issue](https://github.com/gitkb/gitkb-claude-plugin/issues). Report security problems through [gitkb.com/security](https://gitkb.com/security/).
 
 ## Documentation
 

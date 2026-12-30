@@ -1,6 +1,6 @@
 ---
 name: gitkb
-description: Use GitKB at the start of any non-trivial task, and whenever the user mentions tasks, specs, decisions, project memory, a knowledge base, or picking up where an earlier session left off. Read what the project already knows before you start, and write down what you learn before you stop. Also use it for callers, callees, impact, symbols and dead code.
+description: Read and update a project's GitKB knowledge base with the git-kb command. Use before non-trivial work in a project that has a .kb directory, when the user mentions GitKB, and when the user wants to record or look up the project's tasks, specs, decisions or incidents, or pick up where an earlier session left off. Also use for code questions about callers, callees, change impact, symbols and dead code.
 ---
 
 # GitKB
@@ -16,22 +16,33 @@ command -v git-kb   # is GitKB installed?
 git-kb info         # does this project have a knowledge base?
 ```
 
-If `git-kb` is missing, guide the user to install it:
+If `git-kb` is missing, tell the user that GitKB is not installed and point them to the [installation instructions](https://gitkb.com/docs/getting-started/installation/). Leave the installation to them.
+
+If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run this only when the user agrees:
 
 ```bash
-brew install gitkb/tap/gitkb
-# or
-curl -fsSL https://get.gitkb.com/install.sh | bash
-```
-
-If `git-kb info` fails with `No gitkb knowledge base found`, the project has none. Offer to create one, and run these only when the user agrees:
-
-```bash
-git-kb init
 git-kb init claude
 ```
 
-`git-kb init` writes a `.kb/` directory in the repository and contacts nothing. `git-kb init claude` installs GitKB's full skill set and its MCP server for this project. After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
+Before they agree, tell the user what it adds to the repository:
+
+- `.kb/`: the knowledge base. The documents stay on this machine.
+- `.claude/skills/` and `.claude/rules/`: GitKB's full skill set and rules.
+- `.claude/settings.json`: one command, `git-kb hook claude`, that runs when a session starts and after each Bash or Grep call. It reminds Claude to use the knowledge base, starts GitKB's background process, and adds code context to search results when the `git-kb-code` extension is installed.
+- `.mcp.json`: GitKB's MCP server.
+- `CLAUDE.md`: a short GitKB section.
+
+If the user only wants to see the changes, run `git-kb init claude --dry-run`: it lists the files and writes nothing. Report what it lists, or its error, and stop there. A preview is not agreement to the setup, so run nothing it recommends.
+
+Once the user has agreed and you have run `git-kb init claude`:
+
+- If it says to run `git-kb code index`, run that too: it builds the local code index.
+- If it answers `No gitkb knowledge base found`, this `git-kb` is an older one: run `git-kb init`, then `git-kb init claude`.
+- The setup takes effect in the next session.
+
+If the project has a knowledge base but `.claude/settings.json` does not run `git-kb hook claude`, offer the same command. It keeps the user's own settings.
+
+After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
 
 ## Before you start work
 
@@ -74,7 +85,7 @@ git-kb code --help >/dev/null 2>&1 && echo code-available || echo code-missing
 
 If the current directory is not a Git repo, explain that code intelligence needs a Git repo.
 
-If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and offer to install the extension: put `git-kb-code` from the release's `gitkb-code-<platform>.tar.gz` on PATH beside `git-kb`, or run the install script above, which adds the extensions with GitKB 1.0.0 and later. The knowledge base needs only `git-kb`.
+If the last check prints `code-missing`, `git-kb code` is not available: from GitKB 1.0.0 it is the separate `git-kb-code` extension, which `git-kb` runs from PATH. Do not run `git-kb code` commands. Use grep and file reads for code questions, and tell the user that the install script in the [installation instructions](https://gitkb.com/docs/getting-started/installation/) adds the extension with GitKB 1.0.0 and later. The knowledge base needs only `git-kb`.
 
 ### Prefer code intelligence over grep
 
