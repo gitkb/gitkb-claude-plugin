@@ -32,7 +32,13 @@ Before they agree, tell the user what it adds to the repository:
 - `.mcp.json`: GitKB's MCP server.
 - `CLAUDE.md`: a short GitKB section.
 
-`git-kb init claude --dry-run` lists the files and writes nothing. If it says to run `git-kb code index`, run that too: it builds the local code index. The setup takes effect in the next session. If the command answers `No gitkb knowledge base found`, this `git-kb` is an older one: run `git-kb init` first, then `git-kb init claude`.
+If the user only wants to see the changes, run `git-kb init claude --dry-run`: it lists the files and writes nothing. Report what it lists, or its error, and stop there. A preview is not agreement to the setup, so run nothing it recommends.
+
+Once the user has agreed and you have run `git-kb init claude`:
+
+- If it says to run `git-kb code index`, run that too: it builds the local code index.
+- If it answers `No gitkb knowledge base found`, this `git-kb` is an older one: run `git-kb init`, then `git-kb init claude`.
+- The setup takes effect in the next session.
 
 If the project has a knowledge base but `.claude/settings.json` does not run `git-kb hook claude`, offer the same command. It keeps the user's own settings.
 
