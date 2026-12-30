@@ -19,7 +19,7 @@ git-kb init
 git-kb init claude
 ```
 
-`git-kb init` writes a `.kb/` directory in the repository. It needs no account and contacts nothing. `git-kb init claude` installs GitKB's skills and its MCP server for the project. Start a new session and ask:
+`git-kb init` writes a `.kb/` directory in the repository. It needs no account, and your documents stay on your machine. `git-kb init claude` sets the project up for Claude Code: it adds GitKB's skills and rules, a `CLAUDE.md` section, hooks in `.claude/settings.json` and its MCP server in `.mcp.json`. To see the changes first, run `git-kb init claude --dry-run`. Start a new session and ask:
 
 - "Write a task for adding rate limiting to the API, with acceptance criteria."
 - "What is on the board?"
@@ -60,6 +60,18 @@ If `git-kb` is missing, the plugin's skill tells Claude to point you to those in
 ## MCP
 
 This marketplace plugin registers no MCP server and does not need one for first value: Claude uses the CLI. MCP is available separately. The core `git-kb mcp` server needs a full KB (`git-kb init && git-kb init claude`). From GitKB 1.0.0, the code extension's `git-kb-code mcp` server also works in a plain Git repo; `git-kb code init claude` adds it to `.mcp.json`.
+
+## Privacy
+
+The plugin itself collects and sends nothing. Current releases of the `git-kb` command it uses send usage data to GitKB by default: which commands run, whether they succeed and how long they take. It never includes your content, file paths or search queries. To turn it off, set `GITKB_ANALYTICS=0`. See the [privacy policy](https://gitkb.com/legal/privacy/).
+
+Your documents leave your machine only if you add a remote and sync them.
+
+## Troubleshooting and support
+
+- `git-kb` not found: follow the [installation instructions](https://gitkb.com/docs/getting-started/installation/), then start a new session.
+- Claude doesn't use the knowledge base: ask it to use GitKB, or run `/gitkb:gitkb`.
+- Anything else: [open an issue](https://github.com/gitkb/gitkb-claude-plugin/issues). Report security problems through [gitkb.com/security](https://gitkb.com/security/).
 
 ## Documentation
 

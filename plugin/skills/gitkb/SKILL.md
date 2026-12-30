@@ -1,6 +1,6 @@
 ---
 name: gitkb
-description: Use GitKB at the start of any non-trivial task, and whenever the user mentions tasks, specs, decisions, project memory, a knowledge base, or picking up where an earlier session left off. Read what the project already knows before you start, and write down what you learn before you stop. Also use it for callers, callees, impact, symbols and dead code.
+description: Read and update a project's GitKB knowledge base with the git-kb command. Use before non-trivial work in a project that has a .kb directory, when the user mentions GitKB, and when the user wants to record or look up the project's tasks, specs, decisions or incidents, or pick up where an earlier session left off. Also use for code questions about callers, callees, change impact, symbols and dead code.
 ---
 
 # GitKB
@@ -25,7 +25,7 @@ git-kb init
 git-kb init claude
 ```
 
-`git-kb init` writes a `.kb/` directory in the repository and contacts nothing. `git-kb init claude` installs GitKB's full skill set and its MCP server for this project. After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
+`git-kb init` writes a `.kb/` directory in the repository; the documents stay on this machine. `git-kb init claude` adds GitKB's full skill set and rules, a `CLAUDE.md` section, hooks in `.claude/settings.json` and its MCP server in `.mcp.json`. Tell the user this before they agree. After that, the canonical skills and Claude assets come from `git-kb init claude`; do not recreate or vendor them from this plugin.
 
 ## Before you start work
 
